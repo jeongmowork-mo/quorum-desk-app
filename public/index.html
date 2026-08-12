@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>QUORUM DESK — AI 리서치 오피스</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QuorumDesk">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0a0e1a;
+  --panel:#111725;
+  --panel-2:#161d2e;
+  --line:#242e44;
+  --line-soft:#1a2235;
+  --text:#e7ebf3;
+  --text-dim:#8996b3;
+  --text-faint:#5a6684;
+
+  --c-fund:#3ecf8e;
+  --c-sent:#b18cf0;
+  --c-news:#f5b84e;
+  --c-tech:#3fd0e0;
+  --c-bull:#33cc7a;
+  --c-bear:#f0554f;
+  --c-manager:#7fa8ff;
+  --c-trader:#f0c14b;
+  --c-risky:#ff6b6b;
+  --c-neutral:#9aa7c7;
+  --c-safe:#4fd18a;
+  --c-pm:#ffcf5c;
+
+  --buy:#33cc7a;
+  --sell:#f0554f;
+  --hold:#e8b446;
+
+  --wood-a:#6b4a2c;
+  --wood-b:#7c5734;
+  --wood-line:#4a3320;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{ background:var(--bg); color:var(--text); font-family:'IBM Plex Sans KR', sans-serif; min-height:100%; }
+body{
+  background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 34px 34px;
+  padding: 26px 18px 60px;
+}
+.mono{ font-family:'IBM Plex Mono', monospace; }
+.disp{ font-family:'Space Grotesk', sans-serif; }
+.pixel{ font-family:'Press Start 2P', monospace; }
+
+.wrap{ max-width: 1200px; margin: 0 auto; }
+
+/* ---------- Header ---------- */
+.masthead{ display:flex; align-items:flex-end; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:6px; flex-wrap:wrap; gap:16px; }
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand-mark{ width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg,var(--c-pm),#8a6a1a); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; color:#0a0e1a; font-size:17px; flex-shrink:0; }
+.brand-name{ font-family:'Space Grotesk'; font-weight:700; font-size:20px; letter-spacing:0.02em; }
+.brand-sub{ font-size:11px; color:var(--text-faint); letter-spacing:0.10em; text-transform:uppercase; margin-top:2px; }
+.clock{ font-size:12px; color:var(--text-dim); text-align:right; }
+
+.tape{ overflow:hidden; white-space:nowrap; border-bottom:1px solid var(--line-soft); padding:7px 0; margin-bottom:20px; background:var(--panel); border-radius:6px; }
+.tape-inner{ display:inline-block; padding-left:100%; animation: scroll 30s linear infinite; }
+.tape span{ font-size:11.5px; color:var(--text-dim); margin-right:34px; }
+.tape b{ color:var(--text); }
+@keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-100%);} }
+
+/* ---------- Control bar ---------- */
+.control{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:22px; }
+.control label{ font-size:12px; color:var(--text-dim); margin-right:4px; white-space:nowrap; }
+.control input{ flex:1; min-width:180px; background:var(--bg); border:1px solid var(--line); color:var(--text); font-family:'IBM Plex Mono'; font-size:15px; padding:10px 12px; border-radius:7px; outline:none; }
+.control input:focus{ border-color:var(--c-pm); }
+.control button{ background:var(--c-pm); color:#0a0e1a; border:none; font-family:'Space Grotesk'; font-weight:700; font-size:14px; padding:11px 22px; border-radius:7px; cursor:pointer; transition:filter .15s, transform .15s; }
+.control button:hover{ filter:brightness(1.08); }
+.control button:active{ transform:scale(0.98); }
+.control button:disabled{ background:#3a3f4d; color:var(--text-faint); cursor:not-allowed; }
+.control .hint{ font-size:11px; color:var(--text-faint); width:100%; margin-top:2px; line-height:1.5; }
+
+.err-banner{ background:rgba(240,85,79,0.1); border:1px solid rgba(240,85,79,0.4); color:#ff9c98; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px; display:none; }
+
+/* ---------- Stepper ---------- */
+.stepper{ display:flex; align-items:center; gap:0; margin-bottom:26px; }
+.step{ display:flex; align-items:center; gap:9px; flex:1; }
+.step-dot{ width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:11px; color:var(--text-faint); flex-shrink:0; transition:all .3s; }
+.step-label{ font-size:12px; color:var(--text-faint); transition:color .3s; white-space:nowrap; }
+.step-line{ height:2px; flex:1; background:var(--line); margin:0 6px; transition:background .4s; }
+.step.active .step-dot{ border-color:var(--c-pm); color:var(--c-pm); box-shadow:0 0 0 4px rgba(240,193,75,0.12); }
+.step.active .step-label{ color:var(--text); }
+.step.done .step-dot{ border-color:var(--buy); background:var(--buy); color:#0a0e1a; }
+.step.done .step-label{ color:var(--text-dim); }
+.step.done + .step-line{ background:var(--buy); }
+
+/* ---------- Section heading ---------- */
+.sec-head{ display:flex; align-items:baseline; gap:10px; margin:26px 0 12px; }
+.sec-head .n{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--text-faint); }
+.sec-head h2{ font-family:'Space Grotesk'; font-size:16px; letter-spacing:0.01em; }
+.sec-head .zone-desc{ font-size:11px; color:var(--text-faint); }
+.sec-head .line{ flex:1; height:1px; background:var(--line-soft); }
+
+/* ---------- Office floor (wood backdrop) ---------- */
+.floor-stage{
+  background: repeating-linear-gradient(180deg, var(--wood-a) 0 22px, var(--wood-b) 22px 44px);
+  border: 3px solid #2a1b0f;
+  border-radius: 10px;
+  padding: 22px 16px 14px;
+  position: relative;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.45), 0 4px 0 rgba(0,0,0,0.3);
+  margin-bottom: 14px;
+  overflow:hidden;
+}
+.floor-stage::before{
+  content:""; position:absolute; inset:0;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 64px);
+  pointer-events:none;
+}
+.cast-row{ display:flex; gap:22px; justify-content:center; flex-wrap:wrap; position:relative; z-index:1; }
+
+/* ---------- Pixie character ---------- */
+.pixie-wrap{ display:flex; flex-direction:column; align-items:center; width:112px; position:relative; }
+.bubble{
+  font-family:'IBM Plex Sans KR'; font-size:10.6px; line-height:1.35; color:#241a0c;
+  background:#f4ecd6; border:2.5px solid #241a0c; border-radius:9px;
+  padding:6px 8px; margin-bottom:8px; min-height: 30px; max-width:150px;
+  text-align:center; position:relative; box-shadow:2px 2px 0 rgba(0,0,0,0.35);
+  transition: all .25s;
+}
+.bubble::after{
+  content:""; position:absolute; bottom:-8px; left:50%; transform:translateX(-50%);
+  border-width:8px 6px 0 6px; border-style:solid; border-color:#241a0c transparent transparent transparent;
+}
+.bubble::before{
+  content:""; position:absolute; bottom:-5.5px; left:50%; transform:translateX(-50%);
+  border-width:6px 4.5px 0 4.5px; border-style:solid; border-color:#f4ecd6 transparent transparent transparent; z-index:1;
+}
+.bubble.working{ color:#5c4413; }
+.bubble.done{ border-color:#1d3d2b; background:#e8f4ea; }
+.bubble.err{ border-color:#5c1f1c; background:#f7e3e1; }
+
+.pixie{ position:relative; width:52px; height:60px; animation: bob 2.4s ease-in-out infinite; }
+.pixie.working{ animation: bobfast 0.6s ease-in-out infinite; }
+@keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+@keyframes bobfast{ 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-3px) rotate(1.5deg); } }
+
+.pixie-head{
+  width:30px; height:26px; margin:0 auto; border-radius:7px 7px 5px 5px;
+  background: var(--pc); border:2.5px solid #1c1208; position:relative; z-index:2;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,0.18);
+}
+.pixie-head .eye{ position:absolute; top:11px; width:4px; height:4px; background:#1c1208; border-radius:1px; }
+.pixie-head .eye.l{ left:7px; } .pixie-head .eye.r{ right:7px; }
+.pixie-body{
+  width:38px; height:22px; margin:-3px auto 0; border-radius:6px;
+  background: var(--pc); border:2.5px solid #1c1208; filter:brightness(0.86);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,0.18);
+}
+.pixie-legs{ display:flex; justify-content:center; gap:6px; margin-top:2px; }
+.pixie-legs span{ width:10px; height:8px; background:#1c1208; border-radius:2px; display:block; }
+.pixie-badge{
+  position:absolute; top:-6px; right:2px; width:16px; height:16px; border-radius:50%;
+  background:var(--pm-flag,#33cc7a); border:2px solid #1c1208; z-index:3; display:none;
+  align-items:center; justify-content:center; font-size:9px; color:#0a0e1a; font-weight:700;
+}
+.pixie-wrap.done .pixie-badge{ display:flex; }
+
+.nameplate{ margin-top:8px; text-align:center; }
+.nameplate .code{ font-family:'Press Start 2P'; font-size:9px; color:var(--pc); letter-spacing:0.02em; }
+.nameplate .role{ font-size:10px; color:var(--text-faint); margin-top:3px; }
+
+/* status strip under stage */
+.status-strip{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; position:relative; z-index:1; }
+.status-pill{ font-family:'IBM Plex Mono'; font-size:10px; padding:3px 9px; border-radius:20px; border:1px solid var(--line); color:var(--text-faint); background:rgba(10,14,26,0.6); }
+.status-pill.wait{ }
+.status-pill.busy{ color:var(--c-pm); border-color:var(--c-pm); }
+.status-pill.busy::before{ content:"● "; animation:blink 1s infinite; }
+.status-pill.done{ color:var(--buy); border-color:var(--buy); }
+.status-pill.err{ color:var(--sell); border-color:var(--sell); }
+@keyframes blink{ 50%{ opacity:.25; } }
+
+/* ---------- Report cards (full text) ---------- */
+.report-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+@media (max-width:900px){ .report-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px){ .report-grid{ grid-template-columns:1fr; } }
+.report-grid.two{ grid-template-columns:1fr 1fr; }
+@media (max-width:720px){ .report-grid.two{ grid-template-columns:1fr; } }
+.report-grid.three{ grid-template-columns:repeat(3,1fr); }
+@media (max-width:820px){ .report-grid.three{ grid-template-columns:1fr; } }
+
+.report-card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px 15px; border-top:3px solid var(--rc, var(--line)); min-height:96px; }
+.report-card .rc-title{ font-family:'Space Grotesk'; font-weight:600; font-size:12.5px; margin-bottom:7px; color:var(--rc); }
+.report-card .rc-body{ font-size:12.3px; line-height:1.55; color:var(--text-dim); }
+.report-card .rc-body ul{ padding-left:15px; } .report-card .rc-body li{ margin-bottom:5px; }
+.report-card .placeholder{ color:var(--text-faint); font-style:italic; }
+.retry-btn{ display:block; margin-top:9px; background:var(--panel-2); border:1px solid var(--rc,var(--line)); color:var(--rc,var(--text-dim)); font-family:'IBM Plex Mono'; font-size:10.5px; padding:5px 10px; border-radius:6px; cursor:pointer; }
+.retry-btn:hover{ filter:brightness(1.2); }
+.spinner-line{ height:6px; border-radius:4px; background:var(--line-soft); overflow:hidden; margin-top:4px; }
+.spinner-line::after{ content:""; display:block; height:100%; width:40%; border-radius:4px; background:var(--rc, var(--c-pm)); animation:slide 1.1s ease-in-out infinite; }
+@keyframes slide{ 0%{ margin-left:-40%; } 100%{ margin-left:100%; } }
+
+.manager-note{ background:var(--panel-2); border:1px dashed var(--line); border-radius:9px; padding:13px 16px; font-size:12.4px; color:var(--text-dim); line-height:1.6; margin-top:12px; }
+.manager-note b{ color:var(--text); }
+
+/* ---------- Candidate board (scout) ---------- */
+.candidate-board{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+@media (max-width:900px){ .candidate-board{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px){ .candidate-board{ grid-template-columns:1fr; } }
+.cand-card{ background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:11px 13px; min-height:74px; position:relative; transition:all .3s; }
+.cand-card.winner{ border-color:var(--c-pm); box-shadow:0 0 0 2px rgba(240,193,75,0.25), 0 0 20px rgba(240,193,75,0.15); background:linear-gradient(160deg, var(--panel) 60%, #241a08 200%); }
+.cand-card .cand-ticker{ font-family:'Space Grotesk'; font-weight:700; font-size:13.5px; }
+.cand-card .cand-score{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--text-faint); margin-top:2px; }
+.cand-card .cand-note{ font-size:11px; color:var(--text-dim); margin-top:5px; line-height:1.4; }
+.cand-card .crown{ position:absolute; top:-9px; right:8px; font-size:15px; display:none; }
+.cand-card.winner .crown{ display:block; }
+.cand-card .placeholder{ color:var(--text-faint); font-style:italic; font-size:11.5px; }
+.placeholder{ color:var(--text-faint); font-style:italic; }
+
+/* connector arrows */
+.flow-arrow{ display:flex; justify-content:center; margin: 4px 0 2px; }
+.flow-arrow svg{ opacity:0.5; }
+
+/* ---------- Portfolio Manager final card ---------- */
+.pm-card{ background:linear-gradient(160deg, var(--panel) 55%, #241a08 170%); border:1px solid var(--line); border-top:3px solid var(--c-pm); border-radius:12px; padding:22px; margin-top:14px; }
+.decision-row{ display:flex; gap:16px; flex-wrap:wrap; align-items:stretch; margin-bottom:16px; }
+.decision-badge{ font-family:'Space Grotesk'; font-weight:700; font-size:26px; letter-spacing:0.02em; padding:14px 28px; border-radius:10px; display:flex; align-items:center; justify-content:center; min-width:150px; text-align:center; }
+.decision-badge.BUY{ background:rgba(51,204,122,0.14); color:var(--buy); border:1px solid rgba(51,204,122,0.4); }
+.decision-badge.SELL{ background:rgba(240,85,79,0.14); color:var(--sell); border:1px solid rgba(240,85,79,0.4); }
+.decision-badge.HOLD{ background:rgba(232,180,70,0.14); color:var(--hold); border:1px solid rgba(232,180,70,0.4); }
+.decision-badge.pending{ background:var(--panel-2); color:var(--text-faint); border:1px solid var(--line); font-size:14px; }
+.meta-stats{ flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; min-width:260px; }
+@media (max-width:640px){ .meta-stats{ grid-template-columns:repeat(2,1fr); } }
+.stat{ background:var(--panel-2); border:1px solid var(--line-soft); border-radius:8px; padding:10px 12px; }
+.stat .k{ font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; }
+.stat .v{ font-family:'IBM Plex Mono'; font-size:15px; margin-top:3px; }
+.conf-bar{ height:6px; border-radius:4px; background:var(--line-soft); margin-top:6px; overflow:hidden; }
+.conf-fill{ height:100%; background:var(--c-pm); border-radius:4px; transition:width .6s ease; }
+.trader-reason{ font-size:13.2px; line-height:1.7; color:var(--text); margin-bottom:12px; }
+.risk-list{ font-size:12.5px; color:var(--text-dim); line-height:1.7; padding-left:17px; }
+.risk-list li{ margin-bottom:4px; }
+
+.footnote{ text-align:center; font-size:11px; color:var(--text-faint); margin-top:30px; line-height:1.7; }
+.footnote a{ color:var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div>
+        <div class="brand-name">QUORUM DESK</div>
+        <div class="brand-sub">AI Equity Research Office</div>
+      </div>
+    </div>
+    <div class="clock mono" id="clock"></div>
+  </div>
+
+  <div class="tape mono">
+    <div class="tape-inner" id="tapeInner">
+      <span><b>FLOOR</b> 애널리스트 4팀 대기중</span>
+      <span><b>RESEARCH ROOM</b> 불 vs 베어 토론 대기</span>
+      <span><b>TRADING DESK</b> 트레이더 제안 대기</span>
+      <span><b>RISK ROOM</b> 리스크팀 3인 검토 대기</span>
+      <span><b>EXEC OFFICE</b> 포트폴리오 매니저 최종 승인 대기</span>
+    </div>
+  </div>
+
+  <div class="control">
+    <label for="ticker">종목</label>
+    <input id="ticker" class="mono" type="text" placeholder="예: 삼성전자, NVDA, 카카오 ..." />
+    <label for="tossSymbol" style="margin-left:6px;">실시간 코드<span style="color:var(--text-faint);">(선택)</span></label>
+    <input id="tossSymbol" class="mono" type="text" placeholder="005930 / PLTR" style="max-width:130px;" />
+    <button id="startBtn" onclick="startAnalysis()">분석 시작</button>
+    <button id="scoutBtn" onclick="findBestPick('US')" style="background:linear-gradient(135deg,#ffcf5c,#e08a2b); color:#241a08;">🔭 오늘의 베스트 픽 (미국주식)</button>
+    <button id="scoutBtnKR" onclick="findBestPick('KR')" style="background:linear-gradient(135deg,#7fb8ff,#3a6fd8); color:#0a1428;">🔭 오늘의 베스트 픽 (한국주식)</button>
+    <div class="hint">TradingAgents(Xiao et al., UCLA/MIT · Tauric Research, arXiv:2412.20138) 논문의 조직 구조를 참고한 시뮬레이션입니다: 애널리스트팀 4명 → 리서처팀(불/베어 토론) → 리서치 매니저 → 트레이더 → 리스크관리팀 3인 → 포트폴리오 매니저 최종 승인. 실제 투자 자문이 아닙니다.<br/>
+    "베스트 픽 찾기"는 전 세계 모든 종목을 다 조사하는 게 아니라, 스카우터가 오늘 미국(NYSE·NASDAQ) 또는 한국(코스피·코스닥) 시장에서 모멘텀·뉴스가 두드러진 종목 후보군을 웹서치로 추려 빠르게 스코어링한 뒤, 1위 종목만 아래 전체 파이프라인으로 딥다이브하는 방식입니다. 몇 분 정도 걸릴 수 있습니다.<br/>
+    "실시간 코드"에 한국 6자리 종목코드(예: 005930) 또는 미국 티커(예: PLTR)를 넣으면, 기술적 분석가(KAI)가 토스증권 실시간 시세·캔들로 계산한 진짜 RSI/MACD/이동평균을 사용합니다. 비워두면 기존처럼 웹검색 기반으로 분석합니다.</div>
+  </div>
+
+  <div class="err-banner" id="errBanner"></div>
+
+  <div class="sec-head"><span class="n mono">00</span><h2>스카우팅 룸</h2><span class="zone-desc">오늘의 후보군 스캔 → 베스트 1 선정</span><div class="line"></div></div>
+  <div class="floor-stage">
+    <div class="cast-row" id="cast-scout"></div>
+    <div class="status-strip" id="status-scout"></div>
+  </div>
+  <div class="candidate-board" id="candidateBoard"></div>
+
+  <div class="flow-arrow"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3v16M12 19l-5-5M12 19l5-5" stroke="#3a4360" stroke-width="2" stroke-linecap="round"/></svg></div>
+
+  <div class="stepper">
+    <div class="step" id="step1"><div class="step-dot">1</div><div class="step-label">애널리스트팀</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step2"><div class="step-dot">2</div><div class="step-label">리서처 토론</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step3"><div class="step-dot">3</div><div class="step-label">트레이더·리스크팀</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step4"><div class="step-dot">4</div><div class="step-label">포트폴리오 매니저</div></div>
+  </div>
+
+  <!-- ===== ZONE 1: Analyst floor ===== -->
+  <div class="sec-head"><span class="n mono">01</span><h2>애널리스트 데스크</h2><span class="zone-desc">현장 — 4명이 각자 조사</span><div class="line"></div></div>
+  <div class="floor-stage">
+    <div class="cast-row" id="cast-analyst"></div>
+    <div class="status-strip" id="status-analyst"></div>
+  </div>
+  <div class="report-grid" id="report-analyst"></div>
+
+  <div class="flow-arrow"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3v16M12 19l-5-5M12 19l5-5" stroke="#3a4360" stroke-width="2" stroke-linecap="round"/></svg></div>
+
+  <!-- ===== ZONE 2: Research room ===== -->
+  <div class="sec-head"><span class="n mono">02</span><h2>리서치룸 — 불 vs 베어 토론</h2><span class="zone-desc">서로의 논거를 검증</span><div class="line"></div></div>
+  <div class="floor-stage">
+    <div class="cast-row" id="cast-research"></div>
+    <div class="status-strip" id="status-research"></div>
+  </div>
+  <div class="report-grid three" id="report-research"></div>
+  <div class="manager-note" id="managerNote" style="display:none;"></div>
+
+  <div class="flow-arrow"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3v16M12 19l-5-5M12 19l5-5" stroke="#3a4360" stroke-width="2" stroke-linecap="round"/></svg></div>
+
+  <!-- ===== ZONE 3: Trading desk + risk room ===== -->
+  <div class="sec-head"><span class="n mono">03</span><h2>트레이딩 데스크 &amp; 리스크관리팀</h2><span class="zone-desc">거래 제안 → 리스크 성향별 검토</span><div class="line"></div></div>
+  <div class="floor-stage">
+    <div class="cast-row" id="cast-trade"></div>
+    <div class="status-strip" id="status-trade"></div>
+  </div>
+  <div class="report-grid" id="report-trade" style="grid-template-columns:1fr;"></div>
+  <div class="report-grid three" id="report-risk"></div>
+
+  <div class="flow-arrow"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3v16M12 19l-5-5M12 19l5-5" stroke="#3a4360" stroke-width="2" stroke-linecap="round"/></svg></div>
+
+  <!-- ===== ZONE 4: PM office ===== -->
+  <div class="sec-head"><span class="n mono">04</span><h2>포트폴리오 매니저 오피스</h2><span class="zone-desc">최종 승인권자</span><div class="line"></div></div>
+  <div class="floor-stage">
+    <div class="cast-row" id="cast-pm"></div>
+    <div class="status-strip" id="status-pm"></div>
+  </div>
+
+  <div class="pm-card">
+    <div class="decision-row">
+      <div class="decision-badge pending" id="decisionBadge">토론 대기중</div>
+      <div class="meta-stats">
+        <div class="stat"><div class="k">확신도</div><div class="v mono" id="confVal">—</div><div class="conf-bar"><div class="conf-fill" id="confFill" style="width:0%"></div></div></div>
+        <div class="stat"><div class="k">포지션 규모</div><div class="v mono" id="sizeVal">—</div></div>
+        <div class="stat"><div class="k">보유 기간</div><div class="v mono" id="horizonVal">—</div></div>
+        <div class="stat"><div class="k">진입가</div><div class="v mono" id="entryVal" style="font-size:13px;">—</div></div>
+        <div class="stat"><div class="k">목표가</div><div class="v mono" id="targetVal2" style="font-size:13px; color:var(--buy);">—</div></div>
+        <div class="stat"><div class="k">손절가</div><div class="v mono" id="stopVal" style="font-size:13px; color:var(--sell);">—</div></div>
+      </div>
+    </div>
+    <div class="trader-reason placeholder" id="pmReason">애널리스트 조사, 리서처 토론, 트레이더 제안, 리스크팀 검토가 모두 끝나면 포트폴리오 매니저가 최종 승인/반려 근거를 정리합니다.</div>
+    <ul class="risk-list" id="riskList"></ul>
+
+    <div id="orderPanel" style="display:none; margin-top:18px; border-top:1px dashed var(--line); padding-top:16px;">
+      <div style="font-family:'Space Grotesk'; font-weight:600; font-size:13.5px; margin-bottom:4px; color:var(--sell);">⚠️ 실전 주문 — 실제 자금이 사용됩니다</div>
+      <div style="font-size:11.5px; color:var(--text-faint); margin-bottom:12px; line-height:1.6;">이 대시보드의 판단은 참고용이며 틀릴 수 있습니다. 아래는 자동으로 나가지 않고, 모든 값을 직접 확인하고 마지막 확인 문구까지 입력해야만 주문이 전송됩니다. 소량(1주)으로 먼저 테스트해보는 걸 권장합니다.</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:10px;">
+        <div><div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;">수량</div><input id="orderQty" type="number" min="1" value="1" class="mono" style="width:80px; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px; border-radius:6px;"></div>
+        <div><div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;">주문 유형</div>
+          <select id="orderType" class="mono" style="background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px; border-radius:6px;">
+            <option value="LIMIT">지정가</option>
+            <option value="MARKET">시장가</option>
+          </select>
+        </div>
+        <div id="orderPriceWrap"><div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;">가격</div><input id="orderPrice" type="number" class="mono" style="width:110px; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px; border-radius:6px;"></div>
+        <button onclick="prepareOrder()" style="background:var(--panel-2); color:var(--sell); border:1px solid var(--sell); padding:9px 16px; border-radius:6px; cursor:pointer; font-weight:600;">주문 준비</button>
+      </div>
+      <div id="orderConfirmBox" style="display:none; background:rgba(240,85,79,0.08); border:1px solid rgba(240,85,79,0.35); border-radius:8px; padding:14px; margin-top:8px;">
+        <div id="orderPreviewText" class="mono" style="font-size:12.5px; margin-bottom:10px; line-height:1.7;"></div>
+        <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:6px;">이 주문을 정말 보내려면 종목코드(<b id="confirmSymbolLabel" class="mono"></b>)를 아래에 그대로 입력하세요:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="confirmSymbolInput" class="mono" type="text" placeholder="종목코드 입력" style="background:var(--bg); border:1px solid var(--sell); color:var(--text); padding:8px; border-radius:6px;" oninput="document.getElementById('sendOrderBtn').disabled = this.value.trim().toUpperCase() !== document.getElementById('confirmSymbolLabel').textContent.trim().toUpperCase();">
+          <button id="sendOrderBtn" onclick="sendOrder()" disabled style="background:var(--sell); color:#fff; border:none; padding:9px 18px; border-radius:6px; cursor:pointer; font-weight:700;">실제 주문 전송</button>
+        </div>
+      </div>
+      <div id="orderResult" class="mono" style="font-size:12px; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    본 대시보드의 팀 구조(애널리스트팀 → 리서처팀 불/베어 토론 → 리서치 매니저 → 트레이더 → 리스크관리팀 → 포트폴리오 매니저)는
+    <a href="https://arxiv.org/abs/2412.20138" target="_blank">TradingAgents (Xiao, Sun, Luo, Wang · UCLA/MIT, Tauric Research)</a> 논문의 프레임워크를 참고해 구성했습니다.<br/>
+    아래 리서치 내용은 2026년 8월 12일 기준 실제 웹 검색으로 조사한 결과이며, 투자 자문이 아닌 리서치 시뮬레이션입니다.
+  </div>
+
+</div>
+
+<script>
+/* ---------------- Role definitions ---------------- */
+const ANALYSTS = {
+  fund: { color:'var(--c-fund)', code:'NOA', role:'기본적 분석가', sub:'Fundamentals Analyst',
+    prompt:(t)=>`너는 증권사의 '기본적 분석가(Fundamentals Analyst)'다. 종목 "${t}"에 대해 웹 검색으로 최근 재무제표, 실적, 밸류에이션(PER 등), 재무 건전성을 확인해 내재가치와 잠재적 위험 신호(red flag)를 평가하라. 한국어로 4개 불릿(각 1문장, 총 130단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.` },
+  sent: { color:'var(--c-sent)', code:'LUNA', role:'센티먼트 분석가', sub:'Sentiment Analyst',
+    prompt:(t)=>`너는 증권사의 '센티먼트 분석가(Sentiment Analyst)'다. 종목 "${t}"에 대해 웹 검색으로 최근 뉴스 헤드라인, 스탁트윗(StockTwits)·레딧 등 커뮤니티 반응을 종합해 단기 투자자 심리(mood)를 하나로 요약하라. 한국어로 4개 불릿(각 1문장, 총 130단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.` },
+  news: { color:'var(--c-news)', code:'ECHO', role:'뉴스 분석가', sub:'News Analyst',
+    prompt:(t)=>`너는 증권사의 '뉴스 분석가(News Analyst)'다. 종목 "${t}"에 대해 웹 검색으로 최근 글로벌 뉴스와 거시경제 지표(금리, 환율, 산업 이벤트 등)를 확인하고 이 사건들이 시장에 미치는 영향을 해석하라. 한국어로 4개 불릿(각 1문장, 대략적 시점 포함, 총 130단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.` },
+  tech: { color:'var(--c-tech)', code:'KAI', role:'기술적 분석가', sub:'Technical Analyst',
+    prompt:(t)=>`너는 증권사의 '기술적 분석가(Technical Analyst)'다. 종목 "${t}"의 현재가와 최근 가격/거래량 흐름을 웹 검색으로 1회 확인한 뒤, 아래 기술적 분석 도구를 총동원해서 각 항목을 한 줄(5~10단어)로 초압축 요약하라:
+추세: 단기(5·20일)/중기(60일)/장기(120·200일) 이동평균 배열
+모멘텀: RSI, 스토캐스틱
+추세강도: MACD, ADX
+변동성: 볼린저밴드 위치
+거래량: 거래량 프로파일/최근 거래량 변화
+지지·저항: 주요 지지선/저항선 레벨
+패턴: 최근 캔들스틱 패턴 또는 차트 패턴
+일목균형표: 구름대 위/아래 여부
+피보나치: 주요 되돌림 레벨 근접 여부
+종합 판단: 단기 방향성(상승/하락/중립) 1줄
+
+각 항목을 "라벨: 내용" 형태로 한 줄씩, 총 12줄 이내, 전체 220단어 이내로 출력하라. 서론/결론/불릿기호 없이 위 라벨만 그대로 사용해서 줄바꿈으로 나열하라.` },
+};
+const ANALYST_ORDER = ['fund','sent','news','tech'];
+
+const RESEARCH = {
+  bull: { color:'var(--c-bull)', code:'REX', role:'불 리서처', sub:'Bull Researcher' },
+  bear: { color:'var(--c-bear)', code:'VIN', role:'베어 리서처', sub:'Bear Researcher' },
+  manager: { color:'var(--c-manager)', code:'SAGE', role:'리서치 매니저', sub:'Research Manager' },
+};
+const TRADE = { trader: { color:'var(--c-trader)', code:'ZARA', role:'트레이더', sub:'Trader Agent' } };
+const RISK = {
+  risky: { color:'var(--c-risky)', code:'BLAZE', role:'공격형 리스크', sub:'Risky Analyst' },
+  neutral: { color:'var(--c-neutral)', code:'ARIA', role:'중립형 리스크', sub:'Neutral Analyst' },
+  safe: { color:'var(--c-safe)', code:'MERO', role:'보수형 리스크', sub:'Safe Analyst' },
+};
+const PM = { pm: { color:'var(--c-pm)', code:'ATLAS', role:'포트폴리오 매니저', sub:'Portfolio Manager' } };
+const SCOUT = { scout: { color:'#ffcf5c', code:'SCOUT', role:'스카우터', sub:'Market Scout' } };
+
+const results = {};
+
+/* ---------------- Rendering helpers ---------------- */
+function pixieHtml(key, def){
+  return `
+  <div class="pixie-wrap" id="pw-${key}">
+    <div class="bubble" id="bubble-${key}"><span>대기중</span></div>
+    <div class="pixie" id="pixie-${key}" style="--pc:${def.color}">
+      <div class="pixie-badge">✓</div>
+      <div class="pixie-head"><div class="eye l"></div><div class="eye r"></div></div>
+      <div class="pixie-body"></div>
+      <div class="pixie-legs"><span></span><span></span></div>
+    </div>
+    <div class="nameplate"><div class="code pixel" style="color:${def.color}">${def.code}</div><div class="role">${def.role}</div></div>
+  </div>`;
+}
+function reportCardHtml(key, def, placeholderText){
+  return `
+  <div class="report-card" id="rc-${key}" style="--rc:${def.color}">
+    <div class="rc-title">${def.role} · <span class="mono" style="font-size:10px;">${def.sub}</span></div>
+    <div class="rc-body" id="rcbody-${key}"><span class="placeholder">${placeholderText}</span></div>
+    <button class="retry-btn" id="retrybtn-${key}" style="display:none;" onclick="manualRetryAnalyst('${key}')">↻ ${def.code} 다시 조사</button>
+  </div>`;
+}
+function initCast(){
+  document.getElementById('cast-scout').innerHTML = pixieHtml('scout', SCOUT.scout);
+  document.getElementById('status-scout').innerHTML = `<span class="status-pill wait mono" id="status-scout">${SCOUT.scout.code} 대기중</span>`;
+  document.getElementById('candidateBoard').innerHTML = `<div class="placeholder" style="grid-column:1/-1;">"베스트 픽 찾기"를 누르면 오늘의 후보 종목들이 여기 뜹니다.</div>`;
+
+  document.getElementById('cast-analyst').innerHTML = ANALYST_ORDER.map(k=>pixieHtml(k, ANALYSTS[k])).join('');
+  document.getElementById('cast-research').innerHTML = ['bull','bear','manager'].map(k=>pixieHtml(k, RESEARCH[k])).join('');
+  document.getElementById('cast-trade').innerHTML = ['trader','risky','neutral','safe'].map(k=>pixieHtml(k, ({...TRADE, ...RISK})[k])).join('');
+  document.getElementById('cast-pm').innerHTML = pixieHtml('pm', PM.pm);
+
+  document.getElementById('report-analyst').innerHTML = ANALYST_ORDER.map(k=>reportCardHtml(k, ANALYSTS[k], '분석 시작을 누르면 조사를 시작합니다.')).join('');
+  document.getElementById('report-research').innerHTML = ['bull','bear'].map(k=>reportCardHtml(k, RESEARCH[k], '애널리스트 조사 완료 후 토론을 시작합니다.')).join('') +
+    reportCardHtml('manager', RESEARCH.manager, '불/베어 토론이 끝나면 투자 방향을 종합합니다.');
+  document.getElementById('report-trade').innerHTML = reportCardHtml('trader', TRADE.trader, '리서치 매니저의 결론이 나오면 거래를 제안합니다.');
+  document.getElementById('report-risk').innerHTML = ['risky','neutral','safe'].map(k=>reportCardHtml(k, RISK[k], '트레이더 제안이 나오면 리스크 관점을 검토합니다.')).join('');
+
+  document.getElementById('status-analyst').innerHTML = ANALYST_ORDER.map(k=>`<span class="status-pill wait mono" id="status-${k}">${ANALYSTS[k].code} 대기중</span>`).join('');
+  document.getElementById('status-research').innerHTML = ['bull','bear','manager'].map(k=>`<span class="status-pill wait mono" id="status-${k}">${RESEARCH[k].code} 대기중</span>`).join('');
+  document.getElementById('status-trade').innerHTML = ['trader','risky','neutral','safe'].map(k=>`<span class="status-pill wait mono" id="status-${k}">${({...TRADE,...RISK})[k].code} 대기중</span>`).join('');
+  document.getElementById('status-pm').innerHTML = `<span class="status-pill wait mono" id="status-pm">${PM.pm.code} 대기중</span>`;
+}
+initCast();
+
+function setClock(){ document.getElementById('clock').textContent = new Date().toLocaleString('ko-KR',{hour12:false}); }
+setClock(); setInterval(setClock,1000);
+
+function setStatus(key, cls, text){
+  const el = document.getElementById('status-'+key);
+  if(el){ el.className = 'status-pill mono ' + cls; el.textContent = text; }
+  const pixie = document.getElementById('pixie-'+key);
+  const wrap = document.getElementById('pw-'+key);
+  if(pixie){ pixie.classList.remove('working'); if(cls==='busy') pixie.classList.add('working'); }
+  if(wrap){ wrap.classList.toggle('done', cls==='done'); }
+}
+function setBubble(key, cls, text){
+  const b = document.getElementById('bubble-'+key);
+  if(!b) return;
+  b.className = 'bubble ' + cls;
+  b.innerHTML = `<span>${escapeHtml(text)}</span>`;
+}
+function setStep(n, state){
+  const el = document.getElementById('step'+n);
+  el.classList.remove('active','done');
+  if(state) el.classList.add(state);
+}
+function showErr(msg){ const b=document.getElementById('errBanner'); b.style.display='block'; b.textContent='⚠ '+msg; }
+function clearErr(){ document.getElementById('errBanner').style.display='none'; }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+function arrToHtml(items){
+  if(!items || items.length===0) return `<span class="placeholder">내용이 없습니다.</span>`;
+  return '<ul>' + items.map(i=>`<li>${escapeHtml(i)}</li>`).join('') + '</ul>';
+}
+function bulletsToHtml(text){
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const items = lines.map(l=>l.replace(/^[-•*]\s*/,'')).filter(Boolean);
+  if(items.length===0) return `<span class="placeholder">응답을 해석하지 못했습니다.</span>`;
+  return arrToHtml(items);
+}
+function firstLine(text, n=26){
+  const s = String(text).replace(/^[-•*]\s*/,'').split('\n')[0].trim();
+  return s.length > n ? s.slice(0,n)+'…' : s;
+}
+function extractJson(text){
+  let t = text.trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+  const start = t.indexOf('{'); const end = t.lastIndexOf('}');
+  if(start===-1||end===-1) throw new Error("JSON을 찾을 수 없습니다.");
+  return JSON.parse(t.slice(start,end+1));
+}
+
+/* ---------------- Toss Securities Open API (읽기 전용: 시세·캔들·보유종목) ---------------- */
+async function tossGet(path, params = {}){
+  const qs = new URLSearchParams({ path, ...params }).toString();
+  const res = await fetch('/api/toss?' + qs);
+  const data = await res.json();
+  if(!res.ok) throw new Error((data && data.error && data.error.message) || ('토스 API 오류 ('+res.status+')'));
+  return data;
+}
+function isKrCode(s){ return /^\d{6}$/.test(s.trim()); }
+
+function sma(closes, period){
+  if(closes.length < period) return null;
+  const slice = closes.slice(-period);
+  return slice.reduce((a,b)=>a+b,0) / period;
+}
+function computeRSI(closes, period = 14){
+  if(closes.length < period+1) return null;
+  let gains = 0, losses = 0;
+  for(let i = closes.length - period; i < closes.length; i++){
+    const diff = closes[i] - closes[i-1];
+    if(diff >= 0) gains += diff; else losses -= diff;
+  }
+  const avgGain = gains / period, avgLoss = losses / period;
+  if(avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+function ema(closes, period){
+  if(closes.length < period) return null;
+  const k = 2 / (period + 1);
+  let emaVal = closes.slice(0, period).reduce((a,b)=>a+b,0) / period;
+  for(let i = period; i < closes.length; i++){ emaVal = closes[i]*k + emaVal*(1-k); }
+  return emaVal;
+}
+function computeMACD(closes){
+  if(closes.length < 26) return null;
+  const ema12 = ema(closes, 12), ema26 = ema(closes, 26);
+  if(ema12===null || ema26===null) return null;
+  return ema12 - ema26; // signal-line 계산은 데이터가 더 필요해 생략, MACD 값만 제공
+}
+
+// 실제 토스 시세·캔들로 기술 지표를 계산. 실패하면 null 반환(호출부에서 기존 웹검색 방식으로 폴백).
+async function fetchTossTechnicals(symbol){
+  if(!symbol) return null;
+  const sym = symbol.trim();
+  try{
+    const priceData = await tossGet('/api/v1/prices', { symbols: sym });
+    const candleData = await tossGet('/api/v1/candles', { symbol: sym, interval: '1D', count: '60' });
+    const candles = candleData.candles || candleData.data || candleData;
+    if(!Array.isArray(candles) || candles.length < 15) return null;
+    const closes = candles.map(c => Number(c.close ?? c.closePrice ?? c.c)).filter(n=>!isNaN(n));
+    const currentPrice = (priceData.prices || priceData.data || [priceData])[0]?.price
+      ?? (priceData.prices || priceData.data || [priceData])[0]?.currentPrice
+      ?? closes[closes.length-1];
+
+    const rsi14 = computeRSI(closes, 14);
+    const macd = computeMACD(closes);
+    const sma5 = sma(closes, 5), sma20 = sma(closes, 20), sma50 = sma(closes, 50), sma200 = sma(closes, 200);
+    const recentHigh = Math.max(...closes.slice(-20));
+    const recentLow = Math.min(...closes.slice(-20));
+
+    const lines = [
+      `현재가: ${currentPrice}`,
+      `RSI(14): ${rsi14!==null ? rsi14.toFixed(1) : '데이터 부족'}`,
+      `MACD(12,26): ${macd!==null ? macd.toFixed(2) : '데이터 부족'}`,
+      `5일 이동평균: ${sma5!==null ? sma5.toFixed(2) : '데이터 부족'}`,
+      `20일 이동평균: ${sma20!==null ? sma20.toFixed(2) : '데이터 부족'}`,
+      `50일 이동평균: ${sma50!==null ? sma50.toFixed(2) : '데이터 부족(60일치로는 부족할 수 있음)'}`,
+      `200일 이동평균: ${sma200!==null ? sma200.toFixed(2) : '데이터 부족(60일치로는 계산 불가)'}`,
+      `최근 20영업일 고가: ${recentHigh}`,
+      `최근 20영업일 저가: ${recentLow}`,
+    ];
+    return lines.join('\n');
+  }catch(e){
+    console.warn('Toss technicals fetch failed:', e.message);
+    return null;
+  }
+}
+
+async function fetchTossHoldingSummary(symbol){
+  if(!symbol) return null;
+  try{
+    const data = await tossGet('/api/v1/holdings');
+    const holdings = data.holdings || data.data || [];
+    const match = holdings.find(h => (h.symbol||h.stockCode||'').toUpperCase() === symbol.toUpperCase());
+    if(!match) return '현재 보유 중이 아님';
+    return `보유 중: 수량 ${match.quantity ?? match.qty ?? '?'}주, 평가손익 ${match.profitLoss ?? match.evaluationProfitLoss ?? '정보 없음'}`;
+  }catch(e){
+    return null; // 계좌 연동이 없거나 실패하면 조용히 무시
+  }
+}
+
+/* ---------------- Live API (문서 예시와 동일한 최소 형태) ---------------- */
+async function callClaudeOnce(promptText, {webSearch=false, maxTokens=1000} = {}){
+  const body = { model:"claude-sonnet-4-6", max_tokens:maxTokens, messages:[{role:"user", content:promptText}] };
+  if(webSearch) body.tools = [{ type:"web_search_20250305", name:"web_search" }];
+  let res;
+  try{
+    // 브라우저는 우리 서버(/api/analyze)만 호출한다 — 진짜 Anthropic API 키는
+    // 서버(Vercel 환경변수)에만 있고 브라우저 JS에는 절대 노출되지 않는다.
+    res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  }catch(networkErr){
+    throw new Error("네트워크/CORS 실패: " + networkErr.message);
+  }
+  if(!res.ok){
+    let detail = '';
+    try{ const errJson = await res.json(); detail = errJson?.error?.message ? ' — ' + errJson.error.message : ''; }catch(_){}
+    throw new Error("API 오류 ("+res.status+")"+detail);
+  }
+  const data = await res.json();
+  const text = (data.content||[]).map(b=>b.type==='text'?b.text:'').filter(Boolean).join('\n').trim();
+  if(!text) throw new Error("응답이 비어 있습니다.");
+  return text;
+}
+async function callClaude(promptText, opts = {}, retries = 2, onRetry = null){
+  let lastErr;
+  for(let attempt = 0; attempt <= retries; attempt++){
+    try{ return await callClaudeOnce(promptText, opts); }
+    catch(e){
+      lastErr = e;
+      if(attempt === retries) break;
+      if(onRetry) onRetry(attempt + 1);
+      await sleep(700*(attempt+1) + Math.random()*400);
+    }
+  }
+  throw lastErr;
+}
+let lastTicker = '';
+
+/* ---------------- Live pipeline stages ---------------- */
+async function runAnalyst(k, ticker, delayMs = 0){
+  if(delayMs) await sleep(delayMs);
+  document.getElementById('retrybtn-'+k).style.display = 'none';
+  setStatus(k,'busy','조사 중'); setBubble(k,'working','자료 조사 중...');
+  document.getElementById('rcbody-'+k).innerHTML = `<div class="spinner-line"></div>`;
+  try{
+    let prompt = ANALYSTS[k].prompt(ticker);
+    let usedRealData = false;
+
+    if(k === 'tech'){
+      const tossSymbol = (document.getElementById('tossSymbol')?.value || '').trim();
+      if(tossSymbol){
+        setBubble('tech','working','토스 실시간 시세 조회 중...');
+        const realData = await fetchTossTechnicals(tossSymbol);
+        if(realData){
+          usedRealData = true;
+          prompt = `아래는 토스증권 Open API로 방금 조회한 종목 "${ticker}"(${tossSymbol})의 실제 시세·지표 데이터다. 이 데이터를 절대적 근거로 사용하고, 부족한 맥락(패턴 해석, 다이버전스 여부 등)만 보완적으로 판단하라. 웹 검색으로 새로 가격을 찾지 말고 아래 실제 수치를 그대로 인용하라.\n\n[실시간 데이터]\n${realData}\n\n` + ANALYSTS[k].prompt(ticker);
+        }
+      }
+    }
+
+    const text = await callClaude(prompt, {webSearch:true, maxTokens:1000}, 2,
+      (n)=>{ setStatus(k,'busy','재시도 '+n+'/2'); setBubble(k,'working','응답 지연, 재시도 중...'); });
+    results[k] = text;
+    document.getElementById('rcbody-'+k).innerHTML = (usedRealData ? `<div class="mono" style="font-size:10px;color:var(--c-tech);margin-bottom:6px;">🔌 토스 실시간 데이터 사용됨</div>` : '') + bulletsToHtml(text);
+    setStatus(k,'done','완료'); setBubble(k,'done', firstLine(text));
+  }catch(e){
+    results[k] = null;
+    document.getElementById('rcbody-'+k).innerHTML = `<span class="placeholder">조사 실패: ${escapeHtml(e.message)}</span>`;
+    setStatus(k,'err','오류'); setBubble(k,'err','조사 실패');
+    document.getElementById('retrybtn-'+k).style.display = 'block';
+    throw e;
+  }
+}
+async function manualRetryAnalyst(k){ if(!lastTicker) return; try{ await runAnalyst(k, lastTicker); }catch(e){} }
+
+function analystContext(){
+  return ANALYST_ORDER.map(k=>`[${ANALYSTS[k].role}]\n${results[k]||'(자료 없음)'}`).join('\n\n');
+}
+async function runBull(ticker){
+  setStatus('bull','busy','논거 작성 중'); setBubble('bull','working','매수 논거 작성 중...');
+  document.getElementById('rcbody-bull').innerHTML = `<div class="spinner-line"></div>`;
+  const prompt = `너는 증권사 리서치룸의 '불 리서처(Bull Researcher)'다. 아래 4개 애널리스트 보고서를 근거로 종목 "${ticker}"에 대한 매수 논거를 만들어라.\n\n${analystContext()}\n\n한국어로 4개 불릿(각 1문장, 25단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus('bull','busy','재시도 '+n+'/2'));
+  results.bull = text;
+  document.getElementById('rcbody-bull').innerHTML = bulletsToHtml(text);
+  setStatus('bull','done','완료'); setBubble('bull','done', firstLine(text));
+}
+async function runBear(ticker){
+  setStatus('bear','busy','반박 작성 중'); setBubble('bear','working','매도 논거로 반박 중...');
+  document.getElementById('rcbody-bear').innerHTML = `<div class="spinner-line"></div>`;
+  const prompt = `너는 증권사 리서치룸의 '베어 리서처(Bear Researcher)'다. 아래 4개 애널리스트 보고서와 불 리서처의 매수 논거를 읽고, 그 논거를 직접 반박하며 종목 "${ticker}"에 대한 매도 논거를 만들어라.\n\n${analystContext()}\n\n[불 리서처의 매수 논거]\n${results.bull}\n\n한국어로 4개 불릿(각 1문장, 25단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus('bear','busy','재시도 '+n+'/2'));
+  results.bear = text;
+  document.getElementById('rcbody-bear').innerHTML = bulletsToHtml(text);
+  setStatus('bear','done','완료'); setBubble('bear','done', firstLine(text));
+}
+async function runResearchManager(ticker){
+  setStatus('manager','busy','종합 중'); setBubble('manager','working','토론 판정 중...');
+  document.getElementById('rcbody-manager').innerHTML = `<div class="spinner-line"></div>`;
+  const prompt = `너는 증권사 리서치룸의 '리서치 매니저(Research Manager)'다. 아래 불 리서처와 베어 리서처의 토론을 심사해서 종목 "${ticker}"에 대한 투자 방향을 정리하라.\n\n[매수 논거]\n${results.bull}\n\n[매도 논거]\n${results.bear}\n\n반드시 아래 JSON 형식으로만 응답하라(다른 텍스트 금지):\n{"verdict":"bull_favored 또는 bear_favored 또는 balanced 중 하나","investment_plan":"트레이더에게 전달할 투자 방향 요약, 한국어 2~3문장"}`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus('manager','busy','재시도 '+n+'/2'));
+  const j = extractJson(text);
+  results.researchManager = j;
+  document.getElementById('rcbody-manager').innerHTML = `<b style="color:var(--c-manager);">판정: ${escapeHtml(j.verdict||'')}</b><br/>${escapeHtml(j.investment_plan||'')}`;
+  setStatus('manager','done','완료'); setBubble('manager','done', firstLine(j.investment_plan||'', 22));
+  const note = document.getElementById('managerNote');
+  note.style.display = 'block';
+  note.innerHTML = `<b>리서치 매니저 판정 —</b> ${escapeHtml(j.verdict||'')}. ${escapeHtml(j.investment_plan||'')}`;
+}
+async function runTrader(ticker){
+  setStatus('trader','busy','제안 작성 중'); setBubble('trader','working','거래 제안 작성 중...');
+  document.getElementById('rcbody-trader').innerHTML = `<div class="spinner-line"></div>`;
+  const rm = results.researchManager || {};
+  const prompt = `너는 증권사의 '트레이더(Trader Agent)'다. 아래 리서치 매니저의 투자 방향과 애널리스트 보고서(특히 기술적 분석가의 현재가·지지선·저항선 정보)를 종합해 종목 "${ticker}"에 대한 구체적 거래 제안을 만들어라. 반드시 실제 가격 수준(숫자)을 근거로 진입가/목표가/손절가를 제시하라 — 추상적인 표현 대신 애널리스트 보고서에 나온 지지·저항 레벨을 활용하라.
+
+[리서치 매니저 투자 방향]
+${rm.investment_plan||''}
+
+${analystContext()}
+
+반드시 아래 JSON 형식으로만 응답하라(다른 텍스트 금지):
+{"action":"BUY 또는 SELL 또는 HOLD 중 하나","conviction":0에서100 사이 정수,"proposal_summary":"거래 제안 요약, 한국어 2~3문장","entry_price":"진입가 또는 진입 구간 (예: '172~176달러' 또는 '현재가 부근'), 통화 단위 포함","target_price":"목표가/익절가 (예: '188달러'), 통화 단위 포함","stop_loss":"손절가 (예: '158달러 하회 시'), 통화 단위 포함","holding_period":"예상 보유 기간 (예: '2~6주', '3~6개월')","entry_notes":"진입 타이밍/규모에 대한 코멘트, 한국어 1문장"}`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus('trader','busy','재시도 '+n+'/2'));
+  const j = extractJson(text);
+  results.trader = j;
+  document.getElementById('rcbody-trader').innerHTML = `<b style="color:var(--c-trader);">제안: ${escapeHtml(j.action||'')} (확신도 ${j.conviction||0}%)</b><br/>${escapeHtml(j.proposal_summary||'')}<br/>
+    <div class="mono" style="font-size:11px;color:var(--text-dim); margin-top:6px; display:flex; gap:12px; flex-wrap:wrap;">
+      <span>진입: <b style="color:var(--text);">${escapeHtml(j.entry_price||'—')}</b></span>
+      <span>목표: <b style="color:var(--buy);">${escapeHtml(j.target_price||'—')}</b></span>
+      <span>손절: <b style="color:var(--sell);">${escapeHtml(j.stop_loss||'—')}</b></span>
+      <span>보유: <b style="color:var(--text);">${escapeHtml(j.holding_period||'—')}</b></span>
+    </div>
+    <span class="mono" style="font-size:11px;color:var(--text-faint);">${escapeHtml(j.entry_notes||'')}</span>`;
+  setStatus('trader','done','완료'); setBubble('trader','done', (j.action||'')+' 제안');
+}
+async function runRiskMember(k, ticker, delayMs = 0){
+  if(delayMs) await sleep(delayMs);
+  setStatus(k,'busy','검토 중'); setBubble(k,'working','리스크 검토 중...');
+  document.getElementById('rcbody-'+k).innerHTML = `<div class="spinner-line"></div>`;
+  const stanceMap = { risky:'공격적(리스크 감수, 더 큰 비중 주장)', neutral:'중립적(균형 잡힌 시각)', safe:'보수적(리스크 회피, 방어적 포지션 주장)' };
+  const t = results.trader || {};
+  const prompt = `너는 증권사 리스크관리팀의 '${stanceMap[k]}' 성향 애널리스트다. 아래 트레이더의 거래 제안에 대해 너의 성향 관점에서 의견을 제시하라.\n\n[트레이더 제안]\n${t.action||''} (확신도 ${t.conviction||0}%) — ${t.proposal_summary||''}\n\n종목: "${ticker}"\n한국어로 3개 불릿(각 1문장, 20단어 이내)만 출력하라. 불릿 기호(-)만 쓰고 서론/결론 없이.`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus(k,'busy','재시도 '+n+'/2'));
+  results[k] = text;
+  document.getElementById('rcbody-'+k).innerHTML = bulletsToHtml(text);
+  setStatus(k,'done','완료'); setBubble(k,'done', firstLine(text));
+}
+async function runPortfolioManager(ticker){
+  setStatus('pm','busy','최종 승인 검토 중'); setBubble('pm','working','최종 승인 검토 중...');
+  document.getElementById('decisionBadge').textContent = '판단 중...';
+  document.getElementById('decisionBadge').className = 'decision-badge pending';
+  document.getElementById('pmReason').innerHTML = `<div class="spinner-line"></div>`;
+  const t = results.trader || {};
+  const prompt = `너는 증권사의 '포트폴리오 매니저(Portfolio Manager)'다. 최종 승인/반려 권한을 가진 임원이며, 무모하지는 않지만 리스크를 합리적으로 관리하는 '적당히 보수적' 성향이다.
+
+판단 원칙(반드시 따를 것):
+- 펀더멘털·추세·논거가 명확하게 우세하면 자신 있게 BUY(또는 SELL)를 선택한다. 근거가 진짜 애매하거나 팽팽하게 엇갈릴 때만 HOLD로 간다 — HOLD가 기본값은 아니다.
+- 트레이더의 제안과 리스크관리팀 3인(공격/중립/보수)의 의견을 균형 있게 반영하되, 보수형 의견은 '경고 신호'로 참고하는 정도로만 가중치를 둔다.
+- BUY를 승인할 때 position_size는 근거의 강도에 비례해서 정한다: 근거가 강하면 '중간 비중', 근거는 괜찮지만 리스크도 있으면 '소량 비중', 리스크가 크면 '최소 비중'.
+- confidence 점수는 실제 근거 강도를 정직하게 반영한다 — 근거가 강하면 70~85까지도 줄 수 있고, 억지로 깎지 않는다.
+- 리스크 항목은 절대 생략하지 말고 최소 3개, 구체적으로 적는다.
+
+아래 트레이더의 거래 제안과 리스크관리팀 3인(공격/중립/보수)의 의견을 검토해서 종목 "${ticker}"에 대한 최종 결정을 내려라. 트레이더가 제시한 진입가/목표가/손절가는 리스크팀 의견을 반영해 그대로 확정하거나 조정하라.
+
+[트레이더 제안]
+${t.action||''} (확신도 ${t.conviction||0}%) — ${t.proposal_summary||''} / ${t.entry_notes||''}
+진입가: ${t.entry_price||'—'} / 목표가: ${t.target_price||'—'} / 손절가: ${t.stop_loss||'—'} / 예상 보유기간: ${t.holding_period||'—'}
+
+[공격형 리스크 의견]
+${results.risky||''}
+
+[중립형 리스크 의견]
+${results.neutral||''}
+
+[보수형 리스크 의견]
+${results.safe||''}
+
+반드시 아래 JSON 형식으로만 응답하라(다른 텍스트 금지):
+{"decision":"BUY 또는 SELL 또는 HOLD 중 하나","confidence":0에서100 사이 정수,"position_size":"예: 중간 비중확대 / 소량 비중확대 / 전량 매도 / 관망 유지 등 한국어 짧은 구절","entry_price":"확정 진입가/진입구간, 통화 단위 포함 (HOLD면 '해당없음')","target_price":"확정 목표가/익절가, 통화 단위 포함 (HOLD면 '해당없음')","stop_loss":"확정 손절가, 통화 단위 포함 (HOLD면 '해당없음')","horizon":"예상 보유 기간 (예: '2~6주', '3~6개월')","reasoning":"균형 잡힌 관점에서의 최종 결정 근거, 한국어 3~4문장","risks":["주요 리스크 1","주요 리스크 2","주요 리스크 3"]}`;
+  const text = await callClaude(prompt, {webSearch:false}, 2, (n)=>setStatus('pm','busy','재시도 '+n+'/2'));
+  const j = extractJson(text);
+  const decision = (j.decision||'HOLD').toUpperCase().includes('BUY') ? 'BUY' : (j.decision||'').toUpperCase().includes('SELL') ? 'SELL' : 'HOLD';
+  const badge = document.getElementById('decisionBadge');
+  badge.textContent = decision; badge.className = 'decision-badge ' + decision;
+  const conf = Math.max(0, Math.min(100, parseInt(j.confidence)||0));
+  document.getElementById('confVal').textContent = conf + '%';
+  document.getElementById('confFill').style.width = conf + '%';
+  document.getElementById('sizeVal').textContent = j.position_size || '—';
+  document.getElementById('horizonVal').textContent = j.horizon || '—';
+  document.getElementById('entryVal').textContent = j.entry_price || '—';
+  document.getElementById('targetVal2').textContent = j.target_price || '—';
+  document.getElementById('stopVal').textContent = j.stop_loss || '—';
+  document.getElementById('pmReason').textContent = j.reasoning || '';
+  document.getElementById('riskList').innerHTML = (j.risks||[]).map(r=>`<li>${escapeHtml(r)}</li>`).join('');
+  setStatus('pm','done','승인 완료'); setBubble('pm','done', decision+' 확정');
+
+  updateOrderPanel(decision, j.entry_price);
+}
+
+/* ---------------- 실전 주문 (Toss) — 항상 수동 확인 필요 ---------------- */
+let orderContext = null;
+
+function updateOrderPanel(decision, entryPriceText){
+  const tossSymbol = (document.getElementById('tossSymbol')?.value || '').trim();
+  const panel = document.getElementById('orderPanel');
+  document.getElementById('orderConfirmBox').style.display = 'none';
+  document.getElementById('orderResult').textContent = '';
+  if(!tossSymbol || decision === 'HOLD'){
+    panel.style.display = 'none';
+    orderContext = null;
+    return;
+  }
+  panel.style.display = 'block';
+  const market = isKrCode(tossSymbol) ? 'KR' : 'US';
+  const side = decision === 'BUY' ? 'BUY' : 'SELL';
+  orderContext = { symbol: tossSymbol, market, side };
+  const priceNum = parseFloat(String(entryPriceText||'').replace(/[^\d.]/g,''));
+  if(!isNaN(priceNum)) document.getElementById('orderPrice').value = priceNum;
+  document.querySelector('#orderPanel > div:nth-child(1)').textContent =
+    `⚠️ 실전 주문 — ${side === 'BUY' ? '매수' : '매도'} 주문 (${tossSymbol}, ${market === 'KR' ? '국내' : '미국'})`;
+}
+
+document.getElementById('orderType').addEventListener('change', function(){
+  document.getElementById('orderPriceWrap').style.display = this.value === 'MARKET' ? 'none' : 'block';
+});
+
+function prepareOrder(){
+  if(!orderContext) return;
+  const qty = document.getElementById('orderQty').value;
+  const orderType = document.getElementById('orderType').value;
+  const price = document.getElementById('orderPrice').value;
+  if(!qty || Number(qty) <= 0){ alert('수량을 입력하세요.'); return; }
+  if(orderType === 'LIMIT' && (!price || Number(price) <= 0)){ alert('지정가 주문은 가격을 입력하세요.'); return; }
+
+  const preview = `${orderContext.side === 'BUY' ? '매수' : '매도'} · ${orderContext.symbol} (${orderContext.market}) · ${qty}주 · ` +
+    (orderType === 'MARKET' ? '시장가' : `지정가 ${price}`);
+  document.getElementById('orderPreviewText').textContent = preview;
+  document.getElementById('confirmSymbolLabel').textContent = orderContext.symbol;
+  document.getElementById('confirmSymbolInput').value = '';
+  document.getElementById('sendOrderBtn').disabled = true;
+  document.getElementById('orderConfirmBox').style.display = 'block';
+  document.getElementById('orderResult').textContent = '';
+}
+
+async function sendOrder(){
+  if(!orderContext) return;
+  const btn = document.getElementById('sendOrderBtn');
+  const resultEl = document.getElementById('orderResult');
+  const confirmSymbol = document.getElementById('confirmSymbolInput').value.trim();
+  btn.disabled = true; btn.textContent = '전송 중...';
+  resultEl.style.color = 'var(--text-faint)';
+  resultEl.textContent = '주문 전송 중...';
+
+  const body = {
+    symbol: orderContext.symbol,
+    market: orderContext.market,
+    side: orderContext.side,
+    quantity: document.getElementById('orderQty').value,
+    orderType: document.getElementById('orderType').value,
+    price: document.getElementById('orderPrice').value,
+    confirmSymbol,
+    clientOrderId: (crypto.randomUUID ? crypto.randomUUID() : 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
+  };
+
+  try{
+    const res = await fetch('/api/toss-order', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if(!res.ok){
+      resultEl.style.color = 'var(--sell)';
+      resultEl.textContent = '✗ 주문 실패: ' + (data?.error?.message || res.status);
+    }else{
+      resultEl.style.color = 'var(--buy)';
+      resultEl.textContent = '✓ 주문 전송 완료. 상세 내역은 토스증권 앱에서 확인하세요. (orderId: ' + (data.orderId || data.id || JSON.stringify(data).slice(0,60)) + ')';
+      document.getElementById('orderConfirmBox').style.display = 'none';
+    }
+  }catch(e){
+    resultEl.style.color = 'var(--sell)';
+    resultEl.textContent = '✗ 네트워크 오류: ' + e.message;
+  }finally{
+    btn.textContent = '실제 주문 전송';
+    // 재전송하려면 "주문 준비"부터 다시 눌러야 함 (실수로 연속 클릭 방지)
+  }
+}
+
+function resetPipelineBoards(){
+  document.getElementById('report-analyst').innerHTML = ANALYST_ORDER.map(k=>reportCardHtml(k, ANALYSTS[k], '분석 시작을 누르면 조사를 시작합니다.')).join('');
+  document.getElementById('report-research').innerHTML = ['bull','bear'].map(k=>reportCardHtml(k, RESEARCH[k], '애널리스트 조사 완료 후 토론을 시작합니다.')).join('') +
+    reportCardHtml('manager', RESEARCH.manager, '불/베어 토론이 끝나면 투자 방향을 종합합니다.');
+  document.getElementById('report-trade').innerHTML = reportCardHtml('trader', TRADE.trader, '리서치 매니저의 결론이 나오면 거래를 제안합니다.');
+  document.getElementById('report-risk').innerHTML = ['risky','neutral','safe'].map(k=>reportCardHtml(k, RISK[k], '트레이더 제안이 나오면 리스크 관점을 검토합니다.')).join('');
+
+  document.getElementById('cast-analyst').innerHTML = ANALYST_ORDER.map(k=>pixieHtml(k, ANALYSTS[k])).join('');
+  document.getElementById('cast-research').innerHTML = ['bull','bear','manager'].map(k=>pixieHtml(k, RESEARCH[k])).join('');
+  document.getElementById('cast-trade').innerHTML = ['trader','risky','neutral','safe'].map(k=>pixieHtml(k, ({...TRADE, ...RISK})[k])).join('');
+  document.getElementById('cast-pm').innerHTML = pixieHtml('pm', PM.pm);
+
+  document.getElementById('status-analyst').innerHTML = ANALYST_ORDER.map(k=>`<span class="status-pill wait mono" id="status-${k}">${ANALYSTS[k].code} 대기중</span>`).join('');
+  document.getElementById('status-research').innerHTML = ['bull','bear','manager'].map(k=>`<span class="status-pill wait mono" id="status-${k}">${RESEARCH[k].code} 대기중</span>`).join('');
+  document.getElementById('status-trade').innerHTML = ['trader','risky','neutral','safe'].map(k=>`<span class="status-pill wait mono" id="status-${k}">${({...TRADE,...RISK})[k].code} 대기중</span>`).join('');
+  document.getElementById('status-pm').innerHTML = `<span class="status-pill wait mono" id="status-pm">${PM.pm.code} 대기중</span>`;
+}
+
+function resetBoard(){
+  Object.keys(results).forEach(k=>delete results[k]);
+  resetPipelineBoards();
+  document.getElementById('managerNote').style.display = 'none';
+  document.getElementById('decisionBadge').textContent = '토론 대기중';
+  document.getElementById('decisionBadge').className = 'decision-badge pending';
+  document.getElementById('pmReason').innerHTML = `<span class="placeholder">애널리스트 조사, 리서처 토론, 트레이더 제안, 리스크팀 검토가 모두 끝나면 최종 근거가 표시됩니다.</span>`;
+  document.getElementById('riskList').innerHTML = '';
+  document.getElementById('confVal').textContent='—'; document.getElementById('confFill').style.width='0%';
+  document.getElementById('sizeVal').textContent='—'; document.getElementById('horizonVal').textContent='—';
+  document.getElementById('entryVal').textContent='—'; document.getElementById('targetVal2').textContent='—'; document.getElementById('stopVal').textContent='—';
+  document.getElementById('orderPanel').style.display = 'none';
+  document.getElementById('orderConfirmBox').style.display = 'none';
+  document.getElementById('orderResult').textContent = '';
+  orderContext = null;
+  [1,2,3,4].forEach(n=>setStep(n,null));
+}
+
+async function runFullPipeline(ticker){
+  lastTicker = ticker;
+  resetBoard();
+  try{
+    setStep(1,'active');
+    const analystOutcomes = await Promise.allSettled(ANALYST_ORDER.map((k,i)=>runAnalyst(k, ticker, i*450)));
+    const failed = analystOutcomes.filter(o=>o.status==='rejected').length;
+    if(failed === ANALYST_ORDER.length) throw new Error('애널리스트 4명이 모두 조사에 실패했습니다.');
+    if(failed > 0) showErr(failed+'명의 애널리스트 조사가 실패했습니다. 카드의 "다시 조사" 버튼으로 재시도하거나 나머지 결과로 계속 진행합니다.');
+    setStep(1,'done');
+
+    setStep(2,'active');
+    await runBull(ticker);
+    await runBear(ticker);
+    await runResearchManager(ticker);
+    setStep(2,'done');
+
+    setStep(3,'active');
+    await runTrader(ticker);
+    await Promise.allSettled(['risky','neutral','safe'].map((k,i)=>runRiskMember(k, ticker, i*400)));
+    setStep(3,'done');
+
+    setStep(4,'active');
+    await runPortfolioManager(ticker);
+    setStep(4,'done');
+    return true;
+  }catch(e){
+    showErr('워크플로우 중 오류가 발생했습니다: ' + e.message);
+    return false;
+  }
+}
+
+async function startAnalysis(){
+  clearErr();
+  const ticker = document.getElementById('ticker').value.trim();
+  if(!ticker){ showErr('종목명 또는 티커를 입력하세요.'); return; }
+  const btn = document.getElementById('startBtn');
+  const scoutBtn = document.getElementById('scoutBtn');
+  const scoutBtnKR = document.getElementById('scoutBtnKR');
+  btn.disabled = true; btn.textContent = '분석 진행 중...'; scoutBtn.disabled = true; scoutBtnKR.disabled = true;
+  document.getElementById('candidateBoard').innerHTML = `<div class="placeholder" style="grid-column:1/-1;">"베스트 픽 찾기"를 누르면 오늘의 후보 종목들이 여기 뜹니다.</div>`;
+  setStatus('scout','wait','대기중'); setBubble('scout','wait','대기중');
+  try{ await runFullPipeline(ticker); }
+  finally{ btn.disabled = false; btn.textContent = '분석 시작'; scoutBtn.disabled = false; scoutBtnKR.disabled = false; }
+}
+
+/* ---------------- Scout: 오늘의 베스트 픽 찾기 ---------------- */
+async function runScoutDiscovery(market){
+  const marketLabel = market === 'KR' ? '한국 증시(코스피·코스닥)' : '미국 증시(NYSE·NASDAQ)';
+  setStatus('scout','busy','시장 스캔 중'); setBubble('scout','working', (market==='KR'?'한국':'미국')+' 시장 스캔 중...');
+  const prompt = `너는 증권사의 '마켓 스카우터(Market Scout)'다. 지금 이 시점 기준으로, ${marketLabel}에 상장된 종목 중 오늘 특히 주목할 만한(거래량 급증, 실적 서프라이즈, 뉴스 모멘텀, 애널리스트 상향 등) 종목을 웹 검색으로 조사해서 6개 골라라. 대형주·중형주 위주로, 서로 다른 섹터를 섞어서 골라라. ${market==='KR' ? '티커는 종목명(또는 종목코드)을 한국어로 그대로 써라.' : '티커는 영문 티커 심볼을 써라.'}
+
+반드시 아래 JSON 형식으로만 응답하라(다른 텍스트 금지):
+{"candidates":[{"ticker":"티커","name":"회사명(한국어 병기 가능)","reason":"오늘 주목받는 이유 1문장(20단어 이내)"}, ... 총 6개]}`;
+  const text = await callClaude(prompt, {webSearch:true, maxTokens:1000}, 2, (n)=>setStatus('scout','busy','재시도 '+n+'/2'));
+  const j = extractJson(text);
+  const candidates = (j.candidates||[]).slice(0,6);
+  if(candidates.length===0) throw new Error('후보 종목을 찾지 못했습니다.');
+  setStatus('scout','done','후보 '+candidates.length+'개 발굴'); setBubble('scout','done', candidates.length+'개 후보 발굴 완료');
+  return candidates;
+}
+
+function renderCandidateBoard(candidates){
+  document.getElementById('candidateBoard').innerHTML = candidates.map((c,i)=>`
+    <div class="cand-card" id="cand-${i}">
+      <div class="crown">👑</div>
+      <div class="cand-ticker mono">${escapeHtml(c.ticker)}</div>
+      <div class="cand-score" id="cand-score-${i}">스코어링 대기중</div>
+      <div class="cand-note">${escapeHtml(c.reason||'')}</div>
+    </div>`).join('');
+}
+
+async function quickScreenOne(candidate, idx, delayMs){
+  if(delayMs) await sleep(delayMs);
+  const el = document.getElementById('cand-score-'+idx);
+  if(el){ el.innerHTML = `<div class="spinner-line"></div>`; }
+  const prompt = `너는 증권사의 퀵 스크리닝 애널리스트다. 종목 "${candidate.ticker}"(${candidate.name||''})에 대해 웹 검색으로 최신 정보를 빠르게 확인하고, 지금 이 타이밍에 매수하기 좋은 정도를 0~100점으로 매겨라. 최근 모멘텀·실적·밸류에이션·기술적 신호를 종합적으로 고려하되, 과매수/과도한 밸류에이션은 감점하라.
+
+반드시 아래 JSON 형식으로만 응답하라(다른 텍스트 금지):
+{"score":0에서100 사이 정수,"one_liner":"점수 근거 1문장(20단어 이내, 한국어)"}`;
+  try{
+    const text = await callClaude(prompt, {webSearch:true, maxTokens:500}, 1);
+    const j = extractJson(text);
+    const score = Math.max(0, Math.min(100, parseInt(j.score)||0));
+    if(el) el.innerHTML = `<span class="mono">${score}점</span> · ${escapeHtml(j.one_liner||'')}`;
+    return { ...candidate, idx, score, one_liner: j.one_liner||'' };
+  }catch(e){
+    if(el) el.innerHTML = `<span style="color:var(--sell);">스코어링 실패</span>`;
+    return { ...candidate, idx, score: -1, one_liner: '스코어링 실패' };
+  }
+}
+
+async function findBestPick(market){
+  clearErr();
+  const btn = document.getElementById(market==='KR' ? 'scoutBtnKR' : 'scoutBtn');
+  const otherBtn = document.getElementById(market==='KR' ? 'scoutBtn' : 'scoutBtnKR');
+  const startBtn = document.getElementById('startBtn');
+  const label = market==='KR' ? '🔭 오늘의 베스트 픽 (한국주식)' : '🔭 오늘의 베스트 픽 (미국주식)';
+  btn.disabled = true; btn.textContent = '스캔 중...'; otherBtn.disabled = true; startBtn.disabled = true;
+  resetBoard();
+  document.getElementById('candidateBoard').innerHTML = `<div class="placeholder" style="grid-column:1/-1;">오늘의 후보 종목을 스캔하는 중...</div>`;
+  try{
+    const candidates = await runScoutDiscovery(market);
+    renderCandidateBoard(candidates);
+
+    const scored = await Promise.all(candidates.map((c,i)=>quickScreenOne(c, i, i*350)));
+    const valid = scored.filter(c=>c.score >= 0);
+    if(valid.length===0) throw new Error('모든 후보 종목의 스코어링에 실패했습니다.');
+    const winner = valid.reduce((best,c)=> c.score > best.score ? c : best, valid[0]);
+
+    const winnerEl = document.getElementById('cand-'+winner.idx);
+    if(winnerEl) winnerEl.classList.add('winner');
+    setBubble('scout','done', `베스트 픽: ${winner.ticker} (${winner.score}점)`);
+    setStatus('scout','done', `베스트 픽 선정: ${winner.ticker}`);
+
+    document.getElementById('ticker').value = winner.ticker;
+    await sleep(900);
+    await runFullPipeline(winner.ticker);
+  }catch(e){
+    showErr('베스트 픽 스캔 중 오류가 발생했습니다: ' + e.message);
+    setStatus('scout','err','오류'); setBubble('scout','err','스캔 실패');
+  }finally{
+    btn.disabled = false; btn.textContent = label; otherBtn.disabled = false; startBtn.disabled = false;
+  }
+}
+
+document.getElementById('ticker').addEventListener('keydown',(e)=>{ if(e.key==='Enter') startAnalysis(); });
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>

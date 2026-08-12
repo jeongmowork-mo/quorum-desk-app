@@ -1,0 +1,9 @@
+{
+  "name": "quorum-desk-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QUORUM DESK — AI 주식 리서치 오피스 (PWA)",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
